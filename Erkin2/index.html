@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Выбери правильный вариант</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #f0f2f5 0%, #e6e9f0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+        .card {
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2), 0 8px 16px rgba(0,0,0,0.1);
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        h1 {
+            font-size: 2rem;
+            color: #1e2b3a;
+            margin: 0 0 10px 0;
+            text-shadow: 2px 2px 0 rgba(255,255,255,0.5);
+            border-left: 6px solid #3b7fbd;
+            padding-left: 20px;
+        }
+        .task {
+            background: #f8faff;
+            border-radius: 24px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px dashed #3b7fbd;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .task p {
+            margin: 10px 0;
+            font-size: 1.1rem;
+            color: #1e2b3a;
+        }
+        code {
+            background: #1e2b3a;
+            color: #f8faff;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+        }
+        pre {
+            background: #1e2b3a;
+            color: #b4d0e9;
+            padding: 16px;
+            border-radius: 20px;
+            overflow-x: auto;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            box-shadow: inset 0 0 10px #0b1219;
+        }
+        .drop-area {
+            background: #eef3fc;
+            border: 3px dashed #2c5a8c;
+            border-radius: 30px;
+            padding: 20px;
+            text-align: center;
+            font-size: 1.2rem;
+            color: #2c5a8c;
+            font-weight: bold;
+            margin: 20px 0;
+            transition: background 0.2s;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-break: break-word;
+        }
+        .drop-area.drag-over {
+            background: #c2dcff;
+            border-color: #0f4b8a;
+        }
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0;
+            justify-content: center;
+        }
+        .option {
+            background: #ffffff;
+            border-radius: 40px;
+            padding: 12px 24px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.1);
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1e2b3a;
+            border: 2px solid #a0b9d4;
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.1s, box-shadow 0.2s;
+        }
+        .option:active {
+            cursor: grabbing;
+            transform: scale(0.98);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .option.dragging {
+            opacity: 0.4;
+        }
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+        button {
+            background: #3b7fbd;
+            border: none;
+            border-radius: 40px;
+            padding: 14px 32px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #1f4a72, 0 8px 15px rgba(0,0,0,0.2);
+            transition: all 0.1s ease;
+            border: 1px solid #7baddb;
+        }
+        button:active {
+            transform: translateY(8px);
+            box-shadow: 0 0 0 #1f4a72, 0 5px 12px rgba(0,0,0,0.2);
+        }
+        button.reset {
+            background: #6c757d;
+            box-shadow: 0 8px 0 #4a545e;
+        }
+        .result-message {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            text-align: center;
+            padding: 10px;
+            border-radius: 40px;
+            font-weight: bold;
+        }
+        .success {
+            background: #a3e0b0;
+            color: #0b4b1a;
+        }
+        .error {
+            background: #f9c5c5;
+            color: #a12b2b;
+        }
+        .hint {
+            font-style: italic;
+            color: #2c5a8c;
+            text-align: center;
+            margin-top: 15px;
+            background: #d9e6f5;
+            padding: 8px 16px;
+            border-radius: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>⚡ ВЫБЕРИ ПРАВИЛЬНЫЙ ОТВЕТ</h1>
+        <div class="task">
+            <p><b>Задача:</b> У нас есть объект <code>user</code> с методом <code>sayHi</code>. Мы передаем этот метод в <code>setTimeout</code>, но теряем контекст. Перетащи правильный метод (или синтаксис) в поле ниже, чтобы код вывел <b>"Привет, Эркин"</b> через секунду.</p>
+            <pre>
+const user = {
+    name: "Эркин",
+    sayHi() {
+        console.log(`Привет, ${this.name}`);
+    }
+};
+
+setTimeout( <span style="background:#2d4b6e; padding:2px 8px; border-radius:12px;">[ drop ]</span> , 1000);
+            </pre>
+        </div>
+
+        <div id="dropZone" class="drop-area">📥 Сбрось сюда</div>
+
+        <div class="options" id="optionsContainer">
+            <div class="option" draggable="true">user.sayHi</div>
+            <div class="option" draggable="true">user.sayHi()</div>
+            <div class="option" draggable="true">user.sayHi.bind(user)</div>
+            <div class="option" draggable="true">() => user.sayHi()</div>
+            <div class="option" draggable="true">user.sayHi.call(user)</div>
+        </div>
+
+        <div class="buttons">
+            <button id="checkBtn">✅ Проверить решение</button>
+            <button id="resetBtn" class="reset">🔄 Сбросить</button>
+        </div>
+
+        <div class="hint">💡 Подсказка: только 2 варианта вернут контекст правильно</div>
+
+        <div id="resultMessage" class="result-message"></div>
+    </div>
+</body>
+<script src="app.js"></script>
+</html>
